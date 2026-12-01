@@ -23,5 +23,21 @@ def test_claim(sample_db, item_id, claimer, expected_ok):
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
 
+def test_report_found_description_too_long(db):
+    """案例 2：描述 51 字，超過 50 字上限，應拒絕登記。"""
+    res = service.report_found(db, "雨傘", "圖書館", "a" * 51)
+    assert res["ok"] is False
 
+
+def test_report_found_invalid_category(db):
+    """案例 3：類別 "手機" 不在 CATEGORIES 內，應拒絕登記。"""
+    res = service.report_found(db, "手機", "圖書館", "黑色")
+    assert res["ok"] is False
+
+
+def test_search_no_matching_items(db):
+    """案例 5：空資料庫查不到東西，不算錯誤，回傳空清單。"""
+    res = service.search(db, "鑰匙", "操場")
+    assert res["ok"] is True
+    assert res["data"]["items"] == []
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
