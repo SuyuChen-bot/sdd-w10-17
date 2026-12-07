@@ -41,3 +41,33 @@ def test_search_no_matching_items(db):
     assert res["ok"] is True
     assert res["data"]["items"] == []
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+from config import MAX_CLAIMS_PER_PERSON
+
+
+# P-S1：同一人認領到「剛好等於上限」的最後一件，仍應成功（>= 寫成 > 或上限少算一件都會被抓到）
+def test_claim_exactly_at_limit_still_allowed(db):
+    import repository
+    ids = [repository.add_item(db, "雨傘", "圖書館", f"傘{i}")
+           for i in range(MAX_CLAIMS_PER_PERSON + 1)]
+
+    # 前面 MAX 件都應成功，包含「剛好第 MAX 件」
+    for item_id in ids[:MAX_CLAIMS_PER_PERSON]:
+        res = service.claim(db, item_id, "王小明")
+        assert res["ok"] is True
+
+    # 第 MAX+1 件才應被擋下
+    res = service.claim(db, ids[MAX_CLAIMS_PER_PERSON], "王小明")
+    assert res["ok"] is False
+
+
+# P-S3：類別合法但地點不在 LOCATIONS 清單內，登記應失敗，且不能寫入資料庫
+def test_report_found_invalid_location(db):
+    res = service.report_found(db, "雨傘", "月球", "黑色")
+    assert res["ok"] is False
+    # 確認沒有偷偷寫進資料庫
+    assert service.search(db, "雨傘", None)["data"]["items"] == []
+
+# 描述 51 字：應拒絕（邊界外側，可抓到上限被放寬成 60）
+def test_report_found_description_51(db):
+    res = service.report_found(db, "雨傘", "圖書館", "藍" * 51)
+    assert res["ok"] is False
