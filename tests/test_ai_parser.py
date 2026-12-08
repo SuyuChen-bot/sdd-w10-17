@@ -189,4 +189,3 @@ def test_keyword_ask_task_card_sentences(text, expected_reply):
 ])
 def test_w12_to_halfwidth_digits(text, expected):
     assert ai_parser.to_halfwidth_digits(text) == expected
-```[cite: 40, 43]
