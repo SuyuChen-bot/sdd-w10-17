@@ -71,3 +71,6 @@ def test_report_found_invalid_location(db):
 def test_report_found_description_51(db):
     res = service.report_found(db, "雨傘", "圖書館", "藍" * 51)
     assert res["ok"] is False
+    # ---------------- W12 第⼀輪 ----------------
+def test_w12_count_waiting(sample_db):
+    assert service.count_waiting(sample_db) == 3
