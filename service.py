@@ -84,3 +84,4 @@ def count_waiting(db_path):
 def count_waiting(db_path):
     """W12 新增:目前有幾件物品等待認領。"""
     return len(repo.find_items(db_path))
+def count_waiting(db_path): """W12 新增：目前有幾件物品等待認領。""" import sqlite3 conn = sqlite3.connect(db_path) n = conn.execute("SELECT COUNT(*) FROM items WHERE status = '待認領'").fetchone()[0] conn.close() return n
