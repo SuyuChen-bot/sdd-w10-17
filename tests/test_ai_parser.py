@@ -180,3 +180,13 @@ def test_reply_with_only_two_fields():
 ])
 def test_keyword_ask_task_card_sentences(text, expected_reply):
     assert ai_parser.make_keyword_ask()(text) == expected_reply
+
+# W12 第一輪
+@pytest.mark.parametrize("text, expected", [
+    ("我要認領３號", "我要認領3號"),
+    ("認領１２號", "認領12號"),
+    ("沒有數字", "沒有數字"),
+])
+def test_w12_to_halfwidth_digits(text, expected):
+    assert ai_parser.to_halfwidth_digits(text) == expected
+```[cite: 40, 43]
